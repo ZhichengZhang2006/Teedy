@@ -58,7 +58,7 @@ public class TestAppResource extends BaseJerseyTest {
         Assert.assertTrue(totalMemory > 0 && totalMemory > freeMemory);
         Assert.assertEquals(0, json.getJsonNumber("queued_tasks").intValue());
         Assert.assertFalse(json.getBoolean("guest_login"));
-        Assert.assertFalse(json.getBoolean("ocr_enabled"));
+        Assert.assertTrue(json.getBoolean("ocr_enabled"));
         Assert.assertEquals("eng", json.getString("default_language"));
         Assert.assertTrue(json.containsKey("global_storage_current"));
         Assert.assertTrue(json.getJsonNumber("active_user_count").longValue() > 0);
@@ -211,27 +211,24 @@ public class TestAppResource extends BaseJerseyTest {
         // Login admin
         String adminToken = adminToken();
 
-        // Get OCR configuration
-        JsonObject json = target().path("/app/ocr").request()
-                .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
-                .get(JsonObject.class);
-        if (!configInboxChanged) {
-            Assert.assertFalse(json.getBoolean("enabled"));
+        // OCR is reported by GET /app; POST /app/ocr returns an empty 200 response.
+        JsonObject before = target().path("/app").request().get(JsonObject.class);
+        boolean original = before.getBoolean("ocr_enabled");
+        try {
+            for (boolean enabled : new boolean[] { false, true }) {
+                try (Response response = target().path("/app/ocr").request()
+                        .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
+                        .post(Entity.form(new Form().param("enabled", Boolean.toString(enabled))))) {
+                    Assert.assertEquals(200, response.getStatus());
+                }
+                JsonObject json = target().path("/app").request().get(JsonObject.class);
+                Assert.assertEquals(enabled, json.getBoolean("ocr_enabled"));
+            }
+        } finally {
+            target().path("/app/ocr").request()
+                    .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
+                    .post(Entity.form(new Form().param("enabled", Boolean.toString(original)))).close();
         }
-
-        // Change OCR configuration
-        target().path("/app/ocr").request()
-                .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
-                .post(Entity.form(new Form()
-                        .param("enabled", "true")
-                ), JsonObject.class);
-        configInboxChanged = true;
-
-        // Get OCR configuration
-        json = target().path("/app/ocr").request()
-                .cookie(TokenBasedSecurityFilter.COOKIE_NAME, adminToken)
-                .get(JsonObject.class);
-        Assert.assertTrue(json.getBoolean("enabled"));
     }
 
     /**

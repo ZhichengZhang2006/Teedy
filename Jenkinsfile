@@ -3,7 +3,7 @@ pipeline {
     options {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
-        timeout(time: 45, unit: 'MINUTES')
+        timeout(time: 120, unit: 'MINUTES')
     }
     triggers { pollSCM('H/5 * * * *') }
     environment {

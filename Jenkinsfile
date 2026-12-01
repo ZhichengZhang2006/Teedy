@@ -8,6 +8,7 @@ pipeline {
     triggers { pollSCM('H/5 * * * *') }
     environment {
         TEEDY_HUB_IMAGE = "zhichengzhang2006/teedy-course:ci-${BUILD_NUMBER}"
+        JAVA_TOOL_OPTIONS = '-Xmx512m'
         APPS_ROOT = 'D:/Software_Engineering_Apps'
         JAVA_HOME = 'C:/Program Files/Java/jdk-17.0.5'
         MAVEN_OPTS = '-Xmx768m -Djava.io.tmpdir=D:/Software_Engineering_Apps/tmp -Duser.home=D:/Software_Engineering_Apps/data/java'

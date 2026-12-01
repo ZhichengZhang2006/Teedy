@@ -29,7 +29,7 @@ jobs:
           set -o pipefail
           for attempt in 1 2 3; do
             set +e
-            mvn -s .ci/maven-settings.xml -B -ntp -U clean verify 2>&1 | tee maven-build.log
+            mvn -s .ci/maven-settings.xml -B -ntp -U clean install 2>&1 | tee maven-build.log
             result=${PIPESTATUS[0]}
             set -e
             if [ "$result" -eq 0 ]; then exit 0; fi

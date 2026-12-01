@@ -21,7 +21,7 @@ pipeline {
         stage('Checkout from SCM') { steps { checkout scm } }
         stage('Build, unit tests and API docs') {
             steps {
-                bat 'mvn -s D:/Software_Engineering_Apps/data/maven-settings.xml -B clean verify'
+                bat 'mvn -s D:/Software_Engineering_Apps/data/maven-settings.xml -B clean install'
             }
         }
         stage('Quality reports') {

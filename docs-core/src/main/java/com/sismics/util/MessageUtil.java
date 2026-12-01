@@ -21,7 +21,8 @@ public class MessageUtil {
      * @return Formatted message
      */
     public static String getMessage(Locale locale, String key, Object... args) {
-        ResourceBundle resources = ResourceBundle.getBundle("messages", locale);
+        // Honor the requested language; the English base bundle must not fall back to the host locale.
+        ResourceBundle resources = ResourceBundle.getBundle("messages", locale, ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT));
         String message;
         try {
             message = resources.getString(key);
@@ -38,6 +39,6 @@ public class MessageUtil {
      * @return Resource bundle
      */
     public static ResourceBundle getMessage(Locale locale) {
-        return ResourceBundle.getBundle("messages", locale);
+        return ResourceBundle.getBundle("messages", locale, ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT));
     }
 }

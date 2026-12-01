@@ -1,0 +1,42 @@
+name: Software Engineering Course CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Native file processing prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu ffmpeg mediainfo
+      - name: Build, test, coverage and Javadoc
+        run: mvn -B -ntp clean verify
+      - name: Surefire and PMD reports
+        run: mvn -B -ntp surefire-report:report-only org.apache.maven.plugins:maven-pmd-plugin:3.28.0:pmd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: course-build-and-test-reports
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            **/target/*.jar
+            **/target/*.war
+            **/target/surefire-reports/
+            **/target/site/
+            **/target/reports/

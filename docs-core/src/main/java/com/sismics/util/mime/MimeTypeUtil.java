@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 
 /**
  * Utility to check MIME types.
@@ -24,6 +25,16 @@ public class MimeTypeUtil {
 
         if (mimeType == null && name != null) {
             mimeType = URLConnection.getFileNameMap().getContentTypeFor(name);
+        }
+
+        if ("application/x-zip-compressed".equals(mimeType)) {
+            return MimeType.APPLICATION_ZIP;
+        }
+
+        // Windows can register CSV as an Excel MIME type; keep the API portable.
+        if ("application/vnd.ms-excel".equals(mimeType)
+                && file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".csv")) {
+            return MimeType.TEXT_CSV;
         }
 
         if (mimeType == null) {

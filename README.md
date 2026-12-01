@@ -144,3 +144,11 @@ The `master` branch is the default and base branch for the project. It is used f
 
 Teedy is released under the terms of the GPL license. See `COPYING` for more
 information or see <http://opensource.org/licenses/GPL-2.0>.
+
+
+## Software Engineering Lab — 242210709240
+
+Student ID: **242210709240**
+GitHub: https://github.com/ZhichengZhang2006
+
+Course fork for software engineering laboratory exercises.

@@ -25,9 +25,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu ffmpeg mediainfo
       - name: Build, test, coverage and Javadoc
-        run: mvn -B -ntp clean verify
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            set +e
+            mvn -s .ci/maven-settings.xml -B -ntp -U clean verify 2>&1 | tee maven-build.log
+            result=${PIPESTATUS[0]}
+            set -e
+            if [ "$result" -eq 0 ]; then exit 0; fi
+            if ! grep -Eq '429|Could not transfer artifact|Remote host terminated the handshake' maven-build.log; then exit "$result"; fi
+            if [ "$attempt" -eq 3 ]; then exit "$result"; fi
+            sleep 15
+          done
       - name: Surefire and PMD reports
-        run: mvn -B -ntp surefire-report:report-only org.apache.maven.plugins:maven-pmd-plugin:3.28.0:pmd
+        run: mvn -s .ci/maven-settings.xml -B -ntp surefire-report:report-only org.apache.maven.plugins:maven-pmd-plugin:3.28.0:pmd
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,6 +46,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           path: |
+            maven-build.log
             **/target/*.jar
             **/target/*.war
             **/target/surefire-reports/

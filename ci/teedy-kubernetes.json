@@ -1,0 +1,145 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "software-engineering"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "teedy-data",
+        "namespace": "software-engineering"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "teedy",
+        "namespace": "software-engineering"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "teedy"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "teedy"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "teedy",
+                "image": "zhichengzhang2006/teedy-course:242210709240",
+                "imagePullPolicy": "IfNotPresent",
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "JAVA_TOOL_OPTIONS",
+                    "value": "-Xmx384m"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "memory": "256Mi",
+                    "cpu": "50m"
+                  },
+                  "limits": {
+                    "memory": "640Mi",
+                    "cpu": "750m"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ],
+                "startupProbe": {
+                  "httpGet": {
+                    "path": "/api/app",
+                    "port": 8080
+                  },
+                  "periodSeconds": 5,
+                  "failureThreshold": 60
+                },
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/api/app",
+                    "port": 8080
+                  },
+                  "periodSeconds": 5
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/api/app",
+                    "port": 8080
+                  },
+                  "periodSeconds": 20,
+                  "failureThreshold": 3
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "teedy-data"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "teedy",
+        "namespace": "software-engineering"
+      },
+      "spec": {
+        "type": "NodePort",
+        "selector": {
+          "app": "teedy"
+        },
+        "ports": [
+          {
+            "port": 8080,
+            "targetPort": 8080,
+            "nodePort": 30088
+          }
+        ]
+      }
+    }
+  ]
+}

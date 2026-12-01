@@ -1,0 +1,22 @@
+FROM teedy-course-deps:ubuntu22-java11
+COPY jetty-home-11.0.20.tar.gz /tmp/jetty.tar.gz
+RUN tar xzf /tmp/jetty.tar.gz -C /opt \
+    && mv /opt/jetty* /opt/jetty \
+    && useradd jetty -U -s /bin/false \
+    && chown -R jetty:jetty /opt/jetty \
+    && mkdir /opt/jetty/webapps \
+    && chmod +x /opt/jetty/bin/jetty.sh
+
+EXPOSE 8080
+
+# Install app
+RUN mkdir /app && \
+    cd /app && \
+    java -jar /opt/jetty/start.jar --add-modules=server,http,webapp,deploy
+
+ADD docs.xml /app/webapps/docs.xml
+ADD docs-web/target/docs-web-*.war /app/webapps/docs.war
+
+WORKDIR /app
+
+CMD ["java", "-jar", "/opt/jetty/start.jar"]

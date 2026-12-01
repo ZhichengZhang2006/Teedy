@@ -7,6 +7,7 @@ pipeline {
     }
     triggers { pollSCM('H/5 * * * *') }
     environment {
+        TEEDY_HUB_IMAGE = "zhichengzhang2006/teedy-course:ci-${BUILD_NUMBER}"
         APPS_ROOT = 'D:/Software_Engineering_Apps'
         JAVA_HOME = 'C:/Program Files/Java/jdk-17.0.5'
         MAVEN_OPTS = '-Xmx768m -Djava.io.tmpdir=D:/Software_Engineering_Apps/tmp -Duser.home=D:/Software_Engineering_Apps/data/java'
@@ -30,11 +31,19 @@ pipeline {
                 bat 'mvn -s D:/Software_Engineering_Apps/data/maven-settings.xml -B org.apache.maven.plugins:maven-pmd-plugin:3.28.0:pmd'
             }
         }
+        stage('Production Docker and Kubernetes') {
+            steps {
+                dir('production-build') {
+                    checkout scm
+                    powershell '& ./ci/production.ps1 -SourceRoot (Get-Location).Path'
+                }
+            }
+        }
     }
     post {
         always {
-            junit testResults: '**/target/surefire-reports/TEST-*.xml', allowEmptyResults: false
-            archiveArtifacts artifacts: '**/target/*.jar,**/target/*.war,**/target/site/**,**/target/reports/**', allowEmptyArchive: false, fingerprint: true
+            junit testResults: 'docs-*/target/surefire-reports/TEST-*.xml', allowEmptyResults: false
+            archiveArtifacts artifacts: 'docs-*/target/*.jar,docs-*/target/*.war,docs-*/target/site/**,docs-*/target/reports/**,ci-teedy-*.json,ci-teedy-*.log', allowEmptyArchive: false, fingerprint: true
         }
     }
 }
